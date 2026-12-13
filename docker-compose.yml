@@ -1,0 +1,56 @@
+name: casilleros
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: reserva_casilleros
+      POSTGRES_USER: ${DB_USER:-casilleros}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el archivo .env}
+    volumes:
+      - datos_db:/var/lib/postgresql/data
+    healthcheck:
+      # Por TCP: durante la primera inicialización PostgreSQL solo responde por socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Reemplazan los valores de application.properties
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/reserva_casilleros
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-casilleros}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el archivo .env}
+      SPRING_JPA_SHOWSQL: "false"
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en el archivo .env}
+      # Desde dónde se puede llamar a la API en el navegador
+      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost:${PUERTO:-4007}}
+    # La API y Scalar: http://localhost:8081/api/docs
+    ports:
+      - "${PUERTO_BACKEND:-8081}:8081"
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8081"]
+      interval: 5s
+      timeout: 3s
+      start_period: 60s
+      retries: 12
+
+  frontend:
+    build:
+      context: ../reserva_casilleros_front
+      args:
+        # La página llama directo al backend. Si cambia, hay que volver a compilar (--build)
+        VITE_API_URL: ${API_URL:-http://localhost:${PUERTO_BACKEND:-8081}/api}
+    restart: unless-stopped
+    ports:
+      - "${PUERTO:-4007}:80"
+
+volumes:
+  datos_db:

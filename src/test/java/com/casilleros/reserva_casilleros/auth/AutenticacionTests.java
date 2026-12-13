@@ -4,8 +4,10 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -117,5 +119,22 @@ class AutenticacionTests {
                 .andExpect(jsonPath("$.mensaje").value("Debes iniciar sesión"));
         mvc.perform(get("/api/auth/perfil").header("Authorization", token("admin@gmail.com", "123456") + "x"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void corsSoloAceptaElFrontend() throws Exception {
+        mvc.perform(options("/api/alquiler")
+                        .header("Origin", "http://localhost:4007")
+                        .header("Access-Control-Request-Method", "POST")
+                        .header("Access-Control-Request-Headers", "authorization,content-type,idempotency-key"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:4007"));
+        // Un 401 tambien debe llevar la cabecera: si no, el navegador le oculta el error a la pagina
+        mvc.perform(get("/api/casillero").header("Origin", "http://localhost:4007"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:4007"));
+        mvc.perform(get("/api/casillero").header("Origin", "http://otro-sitio.com"))
+                .andExpect(status().isForbidden())
+                .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
     }
 }
