@@ -35,7 +35,7 @@ public class SecurityConfig {
                         // Publico
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/estudiante").permitAll()
                         // Cualquier usuario con sesion
-                        .requestMatchers(HttpMethod.GET, "/api/auth/perfil", "/api/casillero/**", "/api/zona/**",
+                        .requestMatchers(HttpMethod.GET, "/api/auth/perfil", "/api/casillero/**", "/api/zona/**", "/api/estante",
                                 "/api/configuracioncobro", "/api/metodopago", "/api/alquiler/*",
                                 "/api/alquiler/*/deuda", "/api/pago").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/casillero/*/bloqueo", "/api/alquiler", "/api/pago").authenticated()

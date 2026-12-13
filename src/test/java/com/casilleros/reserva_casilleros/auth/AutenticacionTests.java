@@ -40,7 +40,7 @@ class AutenticacionTests {
 
     private ResultActions registrar(String correo, String registro) throws Exception {
         return enviar("/api/estudiante", """
-                {"nombres":"Ana","paterno":"Rojas","materno":"","correo":"%s","password":"secreta1","registro":"%s"}
+                {"nombres":"Ana","paterno":"Rojas","materno":"Vargas","correo":"%s","password":"secreta1","registro":"%s"}
                 """.formatted(correo, registro));
     }
 
@@ -57,8 +57,8 @@ class AutenticacionTests {
 
     @Test
     void adminInicialIniciaSesionYAccedeAlPanel() throws Exception {
-        login("admin", "123456").andExpect(status().isOk()).andExpect(jsonPath("$.usuario.rol").value("ADMIN"));
-        mvc.perform(get("/api/usuario").header("Authorization", token("admin", "123456")))
+        login("admin@gmail.com", "123456").andExpect(status().isOk()).andExpect(jsonPath("$.usuario.rol").value("ADMIN"));
+        mvc.perform(get("/api/usuario").header("Authorization", token("admin@gmail.com", "123456")))
                 .andExpect(status().isOk());
     }
 
@@ -67,7 +67,7 @@ class AutenticacionTests {
         registrar("Prueba.Auth@Test.local", "TEST-001")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.correo").value(CORREO))
-                .andExpect(jsonPath("$.materno").isEmpty())
+                .andExpect(jsonPath("$.materno").value("Vargas"))
                 .andExpect(content().string(not(containsString("password"))));
         assertTrue(usuarioRepository.findByCorreo(CORREO).orElseThrow().getPasswordHash().startsWith("$2"));
 
@@ -96,6 +96,7 @@ class AutenticacionTests {
                 """)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errores.nombres").exists())
+                .andExpect(jsonPath("$.errores.materno").exists())
                 .andExpect(jsonPath("$.errores.correo").exists())
                 .andExpect(jsonPath("$.errores.password").exists())
                 .andExpect(jsonPath("$.errores.registro").exists());
@@ -104,7 +105,7 @@ class AutenticacionTests {
 
     @Test
     void credencialesIncorrectasDanElMismoError() throws Exception {
-        login("admin", "incorrecta").andExpect(status().isUnauthorized())
+        login("admin@gmail.com", "incorrecta").andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.mensaje").value("Correo o contraseña incorrectos"));
         login("nadie@test.local", "123456").andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.mensaje").value("Correo o contraseña incorrectos"));
@@ -114,7 +115,7 @@ class AutenticacionTests {
     void sinTokenOConTokenAlteradoPideIniciarSesion() throws Exception {
         mvc.perform(get("/api/auth/perfil")).andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.mensaje").value("Debes iniciar sesión"));
-        mvc.perform(get("/api/auth/perfil").header("Authorization", token("admin", "123456") + "x"))
+        mvc.perform(get("/api/auth/perfil").header("Authorization", token("admin@gmail.com", "123456") + "x"))
                 .andExpect(status().isUnauthorized());
     }
 }

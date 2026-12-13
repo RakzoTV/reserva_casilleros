@@ -5,7 +5,6 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 
-import com.casilleros.reserva_casilleros.zona.dto.CreateZonaDTO;
 import com.casilleros.reserva_casilleros.zona.dto.ResponseZonaDTO;
 import com.casilleros.reserva_casilleros.zona.dto.UpdateZonaDTO;
 import com.casilleros.reserva_casilleros.zona.entities.ZonaEntity;
@@ -18,6 +17,5 @@ import com.casilleros.reserva_casilleros.zona.entities.ZonaEntity;
 public interface ZonaMapper {
 
     ResponseZonaDTO toResponseDTO(ZonaEntity zonaEntity);
-    ZonaEntity toEntity(CreateZonaDTO zonaDTO);
     void updateEntityFromDTO(UpdateZonaDTO zonaDTO, @MappingTarget ZonaEntity zonaEntity);
 }

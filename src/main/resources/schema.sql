@@ -13,3 +13,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_casillero_bloqueado_por ON casillero (bloqu
 -- Un solo pago fisico pendiente por alquiler
 CREATE UNIQUE INDEX IF NOT EXISTS ux_pago_pendiente ON pago (id_alquiler)
   WHERE estado = 'PENDIENTE';
+
+-- Dos casilleros no pueden ocupar el mismo lugar de un estante
+CREATE UNIQUE INDEX IF NOT EXISTS ux_casillero_posicion ON casillero (id_estante, fila, columna);
+
+-- Hibernate no actualiza los valores permitidos de una tabla que ya existe: aqui se agrega INHABILITADO
+ALTER TABLE casillero DROP CONSTRAINT IF EXISTS casillero_estado_check;
+ALTER TABLE casillero ADD CONSTRAINT casillero_estado_check
+  CHECK (estado IN ('LIBRE', 'BLOQUEADO', 'RESERVADO', 'OCUPADO', 'INHABILITADO'));

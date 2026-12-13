@@ -17,6 +17,7 @@ public interface AlquilerMapper {
     @Mapping(target = "idCasillero", source = "casillero.idCasillero")
     @Mapping(target = "numeroCasillero", source = "casillero.numero")
     @Mapping(target = "zona", source = "casillero.zona.nombre")
+    @Mapping(target = "estante", source = "casillero.estante.codigo")
     @Mapping(target = "idEstudiante", source = "estudiante.idEstudiante")
     @Mapping(target = "registro", source = "estudiante.registro")
     @Mapping(target = "nombres", source = "estudiante.usuario.nombres")

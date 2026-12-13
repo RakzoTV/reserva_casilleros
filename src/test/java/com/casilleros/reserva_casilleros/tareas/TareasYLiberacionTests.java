@@ -93,11 +93,12 @@ class TareasYLiberacionTests {
         CreateEstudianteDTO dto = new CreateEstudianteDTO();
         dto.setNombres("Ana");
         dto.setPaterno("Prueba");
+        dto.setMaterno("Prueba");
         dto.setCorreo("ana.tareas@test.local");
         dto.setPassword("secreta1");
         dto.setRegistro("TEST-TAREAS");
         ana = new UsuarioAutenticado(estudianteService.create(dto).getIdUsuario(), NombreRol.ESTUDIANTE);
-        admin = new UsuarioAutenticado(usuarioRepository.findByCorreo("admin").orElseThrow().getIdUsuario(), NombreRol.ADMIN);
+        admin = new UsuarioAutenticado(usuarioRepository.findByCorreo("admin@gmail.com").orElseThrow().getIdUsuario(), NombreRol.ADMIN);
         configuracionCobroService.vigente().setMontoMora(new BigDecimal("5.00"));
         zona = zonaRepository.save(ZonaEntity.builder()
                 .nombre("Zona de prueba").precioMensual(new BigDecimal("30.00")).build());

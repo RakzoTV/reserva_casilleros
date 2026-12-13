@@ -21,6 +21,7 @@ public class ResponseAlquilerDTO {
     private Long idCasillero;
     private Integer numeroCasillero;
     private String zona;
+    private String estante;
     private Long idEstudiante;
     private String registro;
     private String nombres;

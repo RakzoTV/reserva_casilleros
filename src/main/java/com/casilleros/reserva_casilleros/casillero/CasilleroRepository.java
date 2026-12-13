@@ -13,7 +13,9 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.casilleros.reserva_casilleros.casillero.entities.CasilleroEntity;
+import com.casilleros.reserva_casilleros.estante.entities.EstanteEntity;
 import com.casilleros.reserva_casilleros.usuario.entities.EstudianteEntity;
+import com.casilleros.reserva_casilleros.zona.entities.ZonaEntity;
 import jakarta.persistence.LockModeType;
 
 @Repository
@@ -22,7 +24,12 @@ public interface CasilleroRepository extends JpaRepository<CasilleroEntity, Long
     @EntityGraph(attributePaths = "zona")
     List<CasilleroEntity> findAllByOrderByNumeroAsc();
 
-    boolean existsByNumero(Integer numero);
+    @Query("select coalesce(max(c.numero), 0) from CasilleroEntity c")
+    int ultimoNumero();
+
+    List<CasilleroEntity> findByEstante(EstanteEntity estante);
+
+    List<CasilleroEntity> findByEstanteIsNullAndZonaOrderByNumeroAsc(ZonaEntity zona);
 
     /** SELECT ... FOR UPDATE: otra operacion sobre el mismo casillero espera a que termine esta. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

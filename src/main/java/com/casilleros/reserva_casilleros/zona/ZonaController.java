@@ -6,7 +6,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import com.casilleros.reserva_casilleros.zona.dto.CreateZonaDTO;
 import com.casilleros.reserva_casilleros.zona.dto.ResponseZonaDTO;
 import com.casilleros.reserva_casilleros.zona.dto.UpdateZonaDTO;
 import jakarta.validation.Valid;
@@ -27,11 +26,6 @@ public class ZonaController {
     @GetMapping("/{id}")
     public ResponseEntity<ResponseZonaDTO> findById(@PathVariable Long id) {
         return ResponseEntity.ok(zonaService.findById(id));
-    }
-
-    @PostMapping
-    public ResponseEntity<ResponseZonaDTO> create(@Valid @RequestBody CreateZonaDTO dto) {
-        return ResponseEntity.ok(zonaService.create(dto));
     }
 
     @PatchMapping("/{id}")

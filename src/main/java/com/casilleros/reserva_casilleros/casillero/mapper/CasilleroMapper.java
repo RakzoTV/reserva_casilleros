@@ -12,6 +12,7 @@ import com.casilleros.reserva_casilleros.casillero.entities.CasilleroEntity;
 @Mapper(componentModel = "spring")
 public interface CasilleroMapper {
 
+    @Mapping(target = "idEstante", source = "estante.idEstante")
     @Mapping(target = "idZona", source = "zona.idZona")
     @Mapping(target = "zona", source = "zona.nombre")
     @Mapping(target = "precioMensual", source = "zona.precioMensual")

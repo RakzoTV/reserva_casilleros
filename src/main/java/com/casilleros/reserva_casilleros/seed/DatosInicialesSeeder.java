@@ -1,6 +1,7 @@
 package com.casilleros.reserva_casilleros.seed;
 
 import java.math.BigDecimal;
+import java.util.Iterator;
 
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -12,6 +13,9 @@ import com.casilleros.reserva_casilleros.casillero.CasilleroRepository;
 import com.casilleros.reserva_casilleros.casillero.entities.CasilleroEntity;
 import com.casilleros.reserva_casilleros.configuracioncobro.ConfiguracionCobroRepository;
 import com.casilleros.reserva_casilleros.configuracioncobro.entities.ConfiguracionCobroEntity;
+import com.casilleros.reserva_casilleros.estante.EstanteRepository;
+import com.casilleros.reserva_casilleros.estante.EstanteService;
+import com.casilleros.reserva_casilleros.estante.entities.EstanteEntity;
 import com.casilleros.reserva_casilleros.metodopago.MetodoPagoRepository;
 import com.casilleros.reserva_casilleros.metodopago.entities.MetodoPagoEntity;
 import com.casilleros.reserva_casilleros.usuario.RolRepository;
@@ -31,12 +35,15 @@ public class DatosInicialesSeeder implements ApplicationRunner {
     // Credenciales de desarrollo
     private static final String ADMIN_CORREO = "admin@gmail.com";
     private static final String ADMIN_PASSWORD = "123456";
-    private static final int CASILLEROS_POR_ZONA = 10;
+    private static final int FILAS = 4;
+    private static final int COLUMNAS = 10;
 
     private final RolRepository rolRepository;
     private final UsuarioRepository usuarioRepository;
     private final ZonaRepository zonaRepository;
     private final CasilleroRepository casilleroRepository;
+    private final EstanteRepository estanteRepository;
+    private final EstanteService estanteService;
     private final ConfiguracionCobroRepository configuracionCobroRepository;
     private final MetodoPagoRepository metodoPagoRepository;
     private final PasswordEncoder passwordEncoder;
@@ -48,7 +55,7 @@ public class DatosInicialesSeeder implements ApplicationRunner {
         crearZona("Céntrica", "40.00");
         crearZona("Intermedia", "30.00");
         crearZona("Lejana", "25.00");
-        crearCasilleros("Céntrica", "Intermedia", "Lejana");
+        crearEstantes();
         crearConfiguracion("5.00", "20.00");
         crearMetodoPago("QR", false);
         crearMetodoPago("Físico", true);
@@ -64,6 +71,7 @@ public class DatosInicialesSeeder implements ApplicationRunner {
             usuarioRepository.save(UsuarioEntity.builder()
                     .nombres("Administrador")
                     .paterno("Inicial")
+                    .materno("Sistema")
                     .correo(ADMIN_CORREO)
                     .passwordHash(passwordEncoder.encode(ADMIN_PASSWORD))
                     .rol(rolRepository.findByNombre(NombreRol.ADMIN).orElseThrow())
@@ -80,16 +88,32 @@ public class DatosInicialesSeeder implements ApplicationRunner {
         }
     }
 
-    /** Casilleros de ejemplo, numerados de corrido. Solo si aun no hay ninguno. */
-    private void crearCasilleros(String... zonas) {
-        if (casilleroRepository.count() > 0) {
+    /**
+     * Los 9 estantes del plano, cada uno en una zona. Los casilleros que ya existian sin estante conservan su numero
+     * y ocupan los primeros lugares de su zona; el resto se completa con casilleros nuevos.
+     */
+    private void crearEstantes() {
+        if (estanteRepository.count() > 0) {
             return;
         }
-        int numero = 1;
-        for (String nombre : zonas) {
-            ZonaEntity zona = zonaRepository.findByNombreIgnoreCase(nombre).orElseThrow();
-            for (int i = 0; i < CASILLEROS_POR_ZONA; i++) {
-                casilleroRepository.save(CasilleroEntity.builder().numero(numero++).zona(zona).build());
+        crearEstantesDe("Céntrica", "A", "B");
+        crearEstantesDe("Intermedia", "C", "D", "E", "F");
+        crearEstantesDe("Lejana", "G", "H", "I");
+        estanteRepository.findAllByOrderByCodigoAsc().forEach(estanteService::completar);
+    }
+
+    private void crearEstantesDe(String nombreZona, String... codigos) {
+        ZonaEntity zona = zonaRepository.findByNombreIgnoreCase(nombreZona).orElseThrow();
+        Iterator<CasilleroEntity> sinLugar = casilleroRepository
+                .findByEstanteIsNullAndZonaOrderByNumeroAsc(zona).iterator();
+        for (String codigo : codigos) {
+            EstanteEntity estante = estanteRepository.save(EstanteEntity.builder()
+                    .codigo(codigo).zona(zona).filas(FILAS).columnas(COLUMNAS).build());
+            for (int lugar = 0; lugar < FILAS * COLUMNAS && sinLugar.hasNext(); lugar++) {
+                CasilleroEntity casillero = sinLugar.next();
+                casillero.setEstante(estante);
+                casillero.setFila(lugar / COLUMNAS + 1);
+                casillero.setColumna(lugar % COLUMNAS + 1);
             }
         }
     }

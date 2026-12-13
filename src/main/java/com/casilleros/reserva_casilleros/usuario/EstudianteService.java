@@ -47,7 +47,7 @@ public class EstudianteService {
         UsuarioEntity usuario = usuarioRepository.save(UsuarioEntity.builder()
                 .nombres(dto.getNombres().trim())
                 .paterno(dto.getPaterno().trim())
-                .materno(vacioANull(dto.getMaterno()))
+                .materno(dto.getMaterno().trim())
                 .correo(correo)
                 .passwordHash(passwordEncoder.encode(dto.getPassword()))
                 .telefono(vacioANull(dto.getTelefono()))

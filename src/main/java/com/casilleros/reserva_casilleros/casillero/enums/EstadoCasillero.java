@@ -4,5 +4,6 @@ public enum EstadoCasillero {
     LIBRE,
     BLOQUEADO,
     RESERVADO,
-    OCUPADO
+    OCUPADO,
+    INHABILITADO
 }

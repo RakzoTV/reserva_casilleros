@@ -14,6 +14,7 @@ public class CreateEstudianteDTO {
     @Size(max = 60, message = "Máximo 60 caracteres")
     private String paterno;
 
+    @NotBlank(message = "El apellido materno es obligatorio")
     @Size(max = 60, message = "Máximo 60 caracteres")
     private String materno;
 

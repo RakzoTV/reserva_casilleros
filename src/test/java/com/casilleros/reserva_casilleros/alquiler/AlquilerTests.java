@@ -95,7 +95,7 @@ class AlquilerTests {
         idAna = a.getIdEstudiante();
         ana = new UsuarioAutenticado(a.getIdUsuario(), NombreRol.ESTUDIANTE);
         beto = new UsuarioAutenticado(registrar("beto").getIdUsuario(), NombreRol.ESTUDIANTE);
-        admin = new UsuarioAutenticado(usuarioRepository.findByCorreo("admin").orElseThrow().getIdUsuario(), NombreRol.ADMIN);
+        admin = new UsuarioAutenticado(usuarioRepository.findByCorreo("admin@gmail.com").orElseThrow().getIdUsuario(), NombreRol.ADMIN);
         ZonaEntity zona = zonaRepository.save(ZonaEntity.builder()
                 .nombre("Zona de prueba").precioMensual(new BigDecimal("33.50")).build());
         casillero = casilleroRepository.save(CasilleroEntity.builder().numero(900001).zona(zona).build()).getIdCasillero();
@@ -110,6 +110,7 @@ class AlquilerTests {
         CreateEstudianteDTO dto = new CreateEstudianteDTO();
         dto.setNombres(nombre);
         dto.setPaterno("Prueba");
+        dto.setMaterno("Prueba");
         dto.setCorreo(nombre + ".alquiler@test.local");
         dto.setPassword("secreta1");
         dto.setRegistro("TEST-" + nombre);

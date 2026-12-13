@@ -23,8 +23,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.casilleros.reserva_casilleros.alquiler.dto.CreateAlquilerDTO;
-import com.casilleros.reserva_casilleros.casillero.CasilleroService;
-import com.casilleros.reserva_casilleros.casillero.dto.CreateCasilleroDTO;
+import com.casilleros.reserva_casilleros.casillero.CasilleroRepository;
+import com.casilleros.reserva_casilleros.casillero.entities.CasilleroEntity;
 import com.casilleros.reserva_casilleros.common.ConflictoException;
 import com.casilleros.reserva_casilleros.metodopago.MetodoPagoRepository;
 import com.casilleros.reserva_casilleros.pago.PagoService;
@@ -43,7 +43,7 @@ class AlquilerConcurrenciaTests {
     private static final int NUMERO = 900003;
 
     @Autowired private AlquilerService alquilerService;
-    @Autowired private CasilleroService casilleroService;
+    @Autowired private CasilleroRepository casilleroRepository;
     @Autowired private EstudianteService estudianteService;
     @Autowired private MetodoPagoRepository metodoPagoRepository;
     @Autowired private ZonaRepository zonaRepository;
@@ -61,15 +61,15 @@ class AlquilerConcurrenciaTests {
             CreateEstudianteDTO dto = new CreateEstudianteDTO();
             dto.setNombres("Hilo " + i);
             dto.setPaterno("Prueba");
+            dto.setMaterno("Prueba");
             dto.setCorreo("hilo" + i + ".concurrencia@test.local");
             dto.setPassword("secreta1");
             dto.setRegistro("TEST-HILO-" + i);
             estudiantes.add(new UsuarioAutenticado(estudianteService.create(dto).getIdUsuario(), NombreRol.ESTUDIANTE));
         }
-        CreateCasilleroDTO dto = new CreateCasilleroDTO();
-        dto.setNumero(NUMERO);
-        dto.setIdZona(zonaRepository.findAllByOrderByIdZonaAsc().get(0).getIdZona());
-        casillero = casilleroService.create(dto).getIdCasillero();
+        // Sin estante, para no cambiar el plano real
+        casillero = casilleroRepository.save(CasilleroEntity.builder()
+                .numero(NUMERO).zona(zonaRepository.findAllByOrderByIdZonaAsc().get(0)).build()).getIdCasillero();
     }
 
     @AfterEach

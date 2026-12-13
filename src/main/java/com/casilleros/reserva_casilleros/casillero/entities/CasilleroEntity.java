@@ -6,6 +6,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import com.casilleros.reserva_casilleros.casillero.enums.EstadoCasillero;
+import com.casilleros.reserva_casilleros.estante.entities.EstanteEntity;
 import com.casilleros.reserva_casilleros.usuario.entities.EstudianteEntity;
 import com.casilleros.reserva_casilleros.zona.entities.ZonaEntity;
 import jakarta.persistence.*;
@@ -31,6 +32,15 @@ public class CasilleroEntity {
     @JoinColumn(name = "id_zona", nullable = false)
     private ZonaEntity zona;
 
+    // Lugar en el plano. Su zona es siempre la del estante
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_estante")
+    private EstanteEntity estante;
+
+    private Integer fila;
+
+    private Integer columna;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     @Builder.Default
@@ -41,6 +51,9 @@ public class CasilleroEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bloqueado_por")
     private EstudianteEntity bloqueadoPor;
+
+    // Solo mientras esta INHABILITADO
+    private String motivoInhabilitado;
 
     @CreationTimestamp
     @Column(updatable = false)
@@ -55,11 +68,17 @@ public class CasilleroEntity {
                 && bloqueadoPor.getIdEstudiante().equals(estudiante.getIdEstudiante());
     }
 
-    /** Pasa del bloqueo temporal a RESERVADO u OCUPADO. */
+    /** Cambia a un estado sin bloqueo temporal. */
     public void asignar(EstadoCasillero nuevoEstado) {
         estado = nuevoEstado;
         bloqueadoPor = null;
         bloqueadoHasta = null;
+        motivoInhabilitado = null;
+    }
+
+    public void inhabilitar(String motivo) {
+        asignar(EstadoCasillero.INHABILITADO);
+        motivoInhabilitado = motivo;
     }
 
     /** Un bloqueo vencido cuenta como LIBRE aunque la fila aun diga BLOQUEADO. */

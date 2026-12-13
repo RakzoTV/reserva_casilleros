@@ -19,7 +19,7 @@ import jakarta.persistence.LockModeType;
 @Repository
 public interface AlquilerRepository extends JpaRepository<AlquilerEntity, Long> {
 
-    @EntityGraph(attributePaths = {"casillero.zona", "estudiante.usuario"})
+    @EntityGraph(attributePaths = {"casillero.zona", "casillero.estante", "estudiante.usuario"})
     List<AlquilerEntity> findAllByOrderByIdAlquilerDesc();
 
     boolean existsByEstudianteAndEstadoIn(EstudianteEntity estudiante, Collection<EstadoAlquiler> estados);

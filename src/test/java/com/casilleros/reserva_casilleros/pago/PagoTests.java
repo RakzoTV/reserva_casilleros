@@ -95,7 +95,7 @@ class PagoTests {
         hoy = LocalDate.now(clock);
         ana = registrar("ana");
         beto = registrar("beto");
-        admin = new UsuarioAutenticado(usuarioRepository.findByCorreo("admin").orElseThrow().getIdUsuario(), NombreRol.ADMIN);
+        admin = new UsuarioAutenticado(usuarioRepository.findByCorreo("admin@gmail.com").orElseThrow().getIdUsuario(), NombreRol.ADMIN);
         configuracionCobroService.vigente().setMontoMora(new BigDecimal("5.00"));
         ZonaEntity zona = zonaRepository.save(ZonaEntity.builder()
                 .nombre("Zona de prueba").precioMensual(new BigDecimal("30.00")).build());
@@ -109,6 +109,7 @@ class PagoTests {
         CreateEstudianteDTO dto = new CreateEstudianteDTO();
         dto.setNombres(nombre);
         dto.setPaterno("Prueba");
+        dto.setMaterno("Prueba");
         dto.setCorreo(nombre + ".pago@test.local");
         dto.setPassword("secreta1");
         dto.setRegistro("TEST-" + nombre);
