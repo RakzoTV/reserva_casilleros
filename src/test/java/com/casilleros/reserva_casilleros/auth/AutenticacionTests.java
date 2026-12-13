@@ -124,15 +124,15 @@ class AutenticacionTests {
     @Test
     void corsSoloAceptaElFrontend() throws Exception {
         mvc.perform(options("/api/alquiler")
-                        .header("Origin", "http://localhost:4007")
+                        .header("Origin", "http://localhost:5173")
                         .header("Access-Control-Request-Method", "POST")
                         .header("Access-Control-Request-Headers", "authorization,content-type,idempotency-key"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:4007"));
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
         // Un 401 tambien debe llevar la cabecera: si no, el navegador le oculta el error a la pagina
-        mvc.perform(get("/api/casillero").header("Origin", "http://localhost:4007"))
+        mvc.perform(get("/api/casillero").header("Origin", "http://localhost:5173"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:4007"));
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
         mvc.perform(get("/api/casillero").header("Origin", "http://otro-sitio.com"))
                 .andExpect(status().isForbidden())
                 .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
