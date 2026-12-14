@@ -66,7 +66,7 @@ class AutenticacionTests {
 
     @Test
     void estudianteSeRegistraYSoloAccedeALoSuyo() throws Exception {
-        registrar("Prueba.Auth@Test.local", "TEST-001")
+        registrar("Prueba.Auth@Test.local", "TEST001")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.correo").value(CORREO))
                 .andExpect(jsonPath("$.materno").value("Vargas"))
@@ -84,10 +84,10 @@ class AutenticacionTests {
 
     @Test
     void rechazaCorreoORegistroRepetido() throws Exception {
-        registrar(CORREO, "TEST-001").andExpect(status().isCreated());
-        registrar(CORREO, "TEST-002").andExpect(status().isConflict())
+        registrar(CORREO, "TEST001").andExpect(status().isCreated());
+        registrar(CORREO, "TEST002").andExpect(status().isConflict())
                 .andExpect(jsonPath("$.mensaje").value("Ya existe una cuenta con ese correo"));
-        registrar("otro.auth@test.local", "TEST-001").andExpect(status().isConflict())
+        registrar("otro.auth@test.local", "TEST001").andExpect(status().isConflict())
                 .andExpect(jsonPath("$.mensaje").value("Ya existe una cuenta con ese registro universitario"));
     }
 
